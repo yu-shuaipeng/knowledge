@@ -2,6 +2,58 @@
 
 > 基于《一小时速通 Git》和后续问答整理。面向零基础，建议边看边在电脑上敲。环境：Windows + Git Bash。
 
+## Git 常用命令速查
+
+按需选用单条命令。执行前，把 <id>、<url>、<branch> 分别换成实际的提交哈希、仓库地址、分支名，去掉尖括号。
+
+```bash
+# 初始化与配置
+git init                                    # 在当前目录初始化 Git 仓库
+git status                                  # 检查是否在仓库内，查看当前分支和文件状态
+git config --global user.name "名字"          # 设置所有仓库默认使用的提交者姓名
+git config --global user.email "邮箱"         # 设置所有仓库默认使用的提交者邮箱
+
+# 日常四步
+git status                                  # 查看哪些文件已暂存、未暂存或尚未跟踪
+git add .                                   # 暂存当前目录及子目录中的新增、修改和删除
+git commit -m "feat: xxx"                   # 提交已暂存的改动，双引号内填写提交说明
+git push                                    # 按默认配置把本地提交推送到远程仓库
+
+# 看差异与历史
+git diff                                    # 查看已跟踪文件中尚未暂存的改动
+git diff --staged                           # 查看已暂存、准备提交的改动
+git log --oneline --graph --all --decorate  # 用分支图显示各分支的提交历史和标签
+git show <id>                               # 查看指定提交的说明和代码改动
+
+# 分支
+git switch -c dev                           # 从当前位置新建 dev 分支并切换过去
+git switch main                             # 切换到已有的 main 分支
+git branch -a                               # 列出本地分支和远程跟踪分支
+git branch -vv                              # 查看本地分支的最新提交及上游跟踪关系
+git merge dev                               # 把 dev 分支合并到当前分支
+
+# 回退
+git checkout HEAD~1                         # 临时查看上一次提交的父版本，进入分离 HEAD 状态
+git reset --soft HEAD~1                     # 回退一次提交，保留暂存区和工作区的内容
+git reset HEAD~1                            # 回退一次提交并重置暂存区，改动留在工作区
+git reset --hard HEAD~1                     # 危险！回退一次提交，丢弃已跟踪文件的未提交改动
+git revert <id>                             # 新建一次提交，抵消指定提交的改动
+
+# 远程
+git remote add origin <url>                 # 将远程仓库地址添加为 origin
+git remote -v                               # 查看远程仓库的名称及拉取、推送地址
+git push -u origin main                     # 推送 main 并将 origin/main 设为上游分支
+git push -u origin feature-x                # 推送 feature-x 并设置对应的上游分支
+git clone <url>                             # 将远程仓库克隆到本地新目录
+git fetch                                   # 获取远程更新，不合并到当前分支
+git pull                                    # 获取远程更新，按配置合并、变基或快进当前分支
+
+# 排错
+git remote set-url origin <url>             # 修改已有远程仓库 origin 的地址
+git pull --rebase origin <branch>           # 拉取指定远程分支，在其最新提交上重放本地提交
+git update-ref -d HEAD                      # 危险！仅用于撤销唯一的初始提交，会删除当前分支引用，保留文件
+```
+
 **阅读路线**
 
 | 阶段 | 看哪几节 | 说明 |
@@ -503,9 +555,7 @@ Git LFS（Large File Storage）的做法：仓库里只存一个很小的「指�
 
 ---
 
-## 十、避坑清单与一页速记
-
-### 10.1 十条避坑
+## 十、避坑清单
 
 1. 每次 commit 前先 `git status` 看一眼。
 2. `git add` 只是放进暂存区，不是保存；`git commit` 才是存档。
@@ -517,53 +567,3 @@ Git LFS（Large File Storage）的做法：仓库里只存一个很小的「指�
 8. 新分支第一次推送要 `git push -u origin 分支名`，否则报 no upstream branch。
 9. GitHub 新建空仓库时，本地已有项目就别勾 README。
 10. 根提交无法 `reset HEAD~1`，用 `git update-ref -d HEAD`。
-
-### 10.2 一页速记
-
-```bash
-# 初始化与配置
-git init
-git status                    # 确认仓库与状态
-git config --global user.name "名字"
-git config --global user.email "邮箱"
-
-# 日常四步
-git status
-git add .
-git commit -m "feat: xxx"
-git push
-
-# 看差异与历史
-git diff                      # 没 add 的改动
-git diff --staged             # 已暂存待提交的改动
-git log --oneline --graph --all --decorate
-git show <id>
-
-# 分支
-git switch -c dev             # 新建并切换
-git switch main
-git branch -a                 # 本地+远程分支
-git branch -vv                # 看上游绑定
-git merge dev
-
-# 回退
-git checkout HEAD~1           # 临时看上一版（detached）
-git reset --soft HEAD~1       # 撤销提交，改动留在暂存区
-git reset HEAD~1              # 撤销提交，改动留在工作区
-git reset --hard HEAD~1       # 彻底回退（危险）
-git revert <id>               # 安全撤销已推送的提交
-
-# 远程
-git remote add origin <url>
-git remote -v
-git push -u origin main
-git push -u origin feature-x  # 新分支首次推送
-git clone <url>
-git fetch                     # 只下载更新
-git pull                      # fetch + 合并
-
-# 排错
-git remote set-url origin <url>
-git pull --rebase origin <branch>
-git update-ref -d HEAD        # 撤销唯一的初始提交但保留文件
-```
